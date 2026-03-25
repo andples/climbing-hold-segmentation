@@ -17,6 +17,5 @@ def get_models():
             print(f"Model: {model_name} already exists at {model_path}")
 
 
-
 if __name__ == '__main__':
     get_models()

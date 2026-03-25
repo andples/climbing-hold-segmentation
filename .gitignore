@@ -1,6 +1,6 @@
 # === Custom ignores ===
 models/
-
+setup.sh
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
