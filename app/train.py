@@ -2,7 +2,8 @@ from config import *
 from ultralytics import YOLO
 
 def train_1():
-    model = YOLO("yolov8m.yaml").load(MODELS_DIR / MAIN_MODEL)
+    model = YOLO(MODELS_DIR / MAIN_MODEL)
+    # FINISH
 
 
 if __name__ == "__main__":
