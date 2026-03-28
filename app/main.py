@@ -14,5 +14,6 @@ def main():
                 train_1()
             case 2:
                 predict_1(True, True)
+            
 
 main()
