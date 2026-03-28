@@ -1,20 +1,18 @@
-import cv2
-import numpy as np
-
+from config import *
 from ultralytics import YOLO
+from predict import predict_1
+from train import train_1
 
-image_path ="./images/inputs/card.png"
+import os
 
-# Download and load detection model
-model = YOLO("./runs/detect/train/weights/best.pt")
+def main():
+    end = False
+    while not end:
+        uinp = int(input("What would you like to do (1: Train, 2: Predict): "))
+        match uinp:
+            case 1:
+                train_1()
+            case 2:
+                predict_1(True, True)
 
-# Run inference against sample image. You can save the output image by adding save=True to the function call
-# For more inference arguments see here: https://docs.ultralytics.com/modes/predict/#inference-arguments
-result = model(image_path)
-
-# Use YOLO plot function to annotate the input image
-for image in result:
-    annotated_image = image.plot()
-
-    cv2.imshow("result", annotated_image)
-    cv2.waitKey(0)
+main()

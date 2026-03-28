@@ -2,6 +2,8 @@
 models/
 setup.sh
 dataset/
+*.pt
+runs/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

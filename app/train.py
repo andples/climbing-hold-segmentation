@@ -1,9 +1,19 @@
 from config import *
 from ultralytics import YOLO
 
-def train_1():
+EPOCHS = 10
+
+def train_1(epochs = EPOCHS):
     model = YOLO(MODELS_DIR / MAIN_MODEL)
-    # FINISH
+
+    results = model.train(
+        data=BASE_DIR / "dataset" / "data.yaml",
+        project=BASE_DIR / "runs",
+        epochs = epochs,
+        device="cuda",
+        name="train",
+        exist_ok=True,
+    )
 
 
 if __name__ == "__main__":
