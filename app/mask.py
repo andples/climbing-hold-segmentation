@@ -133,9 +133,10 @@ if __name__ == "__main__":
         # there is a lot of data so better remove anything
         # that risks confusing the model
 
-        if len(masks) != 1:
+        if len(masks) == 0:
             continue
 
+        
         m = masks
         h, w = image.shape[:2]
 
@@ -154,20 +155,34 @@ if __name__ == "__main__":
 
         cv2.imwrite(dataset_image_path / img_filename, image)
 
+        merged_mask = np.zeros_like(masks[0], dtype=np.uint8)
+        for m in masks:
+            merged_mask[m > 0] = 1  # combine
+
+        # debug_img = image.copy()
+        # polygons = mask_to_polygon(merged_mask)
+        # for poly in polygons:
+        #     if len(poly) < 3:
+        #         continue
+        #     pts = np.array(poly, dtype=np.int32).reshape((-1, 1, 2))
+        #     cv2.polylines(debug_img, [pts], isClosed=True, color=(0, 255, 0), thickness=2)
+        # cv2.imshow("Mask Debug", debug_img)
+        # cv2.waitKey(0)  # press any key to continue
+        # cv2.destroyAllWindows()
+
         with open(dataset_label_path / (img_filename + '.txt'), "w") as f:
-            for m in masks:
-                polygons = mask_to_polygon(m)
-                for poly in polygons:
-                    if len(poly) < 3:
-                        continue
+            polygons = mask_to_polygon(merged_mask)
+            for poly in polygons:
+                if len(poly) < 3:
+                    continue
 
-                    norm_poly = []
-                    for x, y in poly:
-                        norm_poly.append(x / w)
-                        norm_poly.append(y / h)
+                norm_poly = []
+                for x, y in poly:
+                    norm_poly.append(x / w)
+                    norm_poly.append(y / h)
 
-                    line = "0 " + " ".join(map(str, norm_poly))
+                line = "0 " + " ".join(map(str, norm_poly))
 
-                    f.write(line + "\n")
+                f.write(line + "\n")
     
 
