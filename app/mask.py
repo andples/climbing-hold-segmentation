@@ -75,22 +75,99 @@ def show_anns(anns, borders=True):
 
     ax.imshow(img)
 
+def display_seg_image(image_dir, display_mask=False):
+    image_array = cv2.imread(image_dir)
+    image = cv2.cvtColor(image_array, cv2.COLOR_BGR2RGB)
+
+    mask = mask_generator_2.generate(image)
+
+    plt.figure(figsize=(20, 20))
+    plt.imshow(image)
+    show_anns(mask)
+    plt.axis('off')
+    plt.show() 
+
 def segment_one_image(image_dir):
     image_array = cv2.imread(image_dir)
     image = cv2.cvtColor(image_array, cv2.COLOR_BGR2RGB)
 
     masks = mask_generator_2.generate(image)
 
-    plt.figure(figsize=(20, 20))
-    plt.imshow(image)
-    show_anns(masks)
-    plt.axis('off')
-    plt.show() 
+    binary_masks = [ann['segmentation'] for ann in masks
+        if ann['area'] > 100
+    ]
 
+    return binary_masks
+
+def mask_to_polygon(mask):
+    contours, _ = cv2.findContours(
+        mask.astype(np.uint8),
+        cv2.RETR_EXTERNAL,
+        cv2.CHAIN_APPROX_SIMPLE
+    )
+
+    polygons = []
+    for contour in contours:
+        contour = contour.squeeze()
+        if len(contour.shape) != 2:
+            continue
+        polygons.append(contour)
+    return polygons
 
 if __name__ == "__main__":
-    get_sam(SAM_MODEL, MODELS_DIR / SAM_MODEL)
+    # get_sam(SAM_MODEL, MODELS_DIR / SAM_MODEL)
+    dataset_label_path = SEG_DATASET_DIR / "test" / "labels"
+    dataset_image_path = SEG_DATASET_DIR / "test"/ "images"
 
-    # segment_one_image(INDIVIDUAL_HOLD_DIR / os.listdir(INDIVIDUAL_HOLD_DIR)[0])
+    os.makedirs(dataset_label_path, exist_ok=True)
+    os.makedirs(dataset_image_path, exist_ok=True)
 
+    images_paths =  os.listdir(INDIVIDUAL_HOLD_DIR)[:50]
+
+
+    for img_filename in images_paths: 
+        hold_img_path = INDIVIDUAL_HOLD_DIR / img_filename
+        image = cv2.imread(str(hold_img_path))
+        masks = segment_one_image(hold_img_path)
+        # a climbing hold should have only one mask
+        # there is a lot of data so better remove anything
+        # that risks confusing the model
+
+        if len(masks) != 1:
+            continue
+
+        m = masks
+        h, w = image.shape[:2]
+
+        # debug_img = image.copy()
+        # for m in masks:
+        #     if len(m) > 1:
+        #         polygons = mask_to_polygon(m)
+        #         for poly in polygons:
+        #             if len(poly) < 3:
+        #                 continue
+        #             pts = np.array(poly, dtype=np.int32).reshape((-1, 1, 2))
+        #             cv2.polylines(debug_img, [pts], isClosed=True, color=(0, 255, 0), thickness=2)
+        #         cv2.imshow("Mask Debug", debug_img)
+        #         cv2.waitKey(0)  # press any key to continue
+        #         cv2.destroyAllWindows()
+
+        cv2.imwrite(dataset_image_path / img_filename, image)
+
+        with open(dataset_label_path / (img_filename + '.txt'), "w") as f:
+            for m in masks:
+                polygons = mask_to_polygon(m)
+                for poly in polygons:
+                    if len(poly) < 3:
+                        continue
+
+                    norm_poly = []
+                    for x, y in poly:
+                        norm_poly.append(x / w)
+                        norm_poly.append(y / h)
+
+                    line = "0 " + " ".join(map(str, norm_poly))
+
+                    f.write(line + "\n")
+    
 

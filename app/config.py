@@ -5,6 +5,7 @@ BASE_DIR = Path(__file__).resolve().parent
 MODELS_DIR = BASE_DIR / "models"
 SAM_DIR = BASE_DIR / "segment_anything"
 INDIVIDUAL_HOLD_DIR = BASE_DIR / "individual_holds"
+SEG_DATASET_DIR = BASE_DIR / "seg-dataset"
 
 MODELS = ["yolov8m.pt", "yolov8m-seg.pt", "sam2.1_hiera_s.yaml"]
 MAIN_MODEL = MODELS[0]
