@@ -11,3 +11,11 @@ MODELS = ["yolov8m.pt", "yolov8m-seg.pt", "sam2.1_hiera_s.yaml"]
 MAIN_MODEL = MODELS[0]
 SEG_MODEL = MODELS[1]
 SAM_MODEL = MODELS[2]
+
+def simple_ui(choice_dict):
+    while True:
+        for i, choice in choice_dict.items():
+            print(f"{i} : {choice}")
+        print()
+        uinp = input("Choice: ")
+        choice_dict(i)

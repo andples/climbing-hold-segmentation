@@ -10,7 +10,7 @@ def predict_1(show_labels=True, show_conf=True):
         source=BASE_DIR / "test_images" / "climbing_walls",
         project=BASE_DIR / "runs",
         imgsz=640,
-        conf=0.25,
+        conf=0.35,
         name="predict",
         exist_ok=True,
         show_labels=show_labels,
@@ -43,4 +43,5 @@ def predict_2(show_labels=True, show_conf=True):
 
 
 if __name__ == "__main__":
-    predict_2()
+    # predict_2()
+    # predict_1(False, False)
