@@ -4,6 +4,7 @@ setup.sh
 dataset/
 *.pt
 runs/
+runs-seg/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

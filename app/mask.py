@@ -4,9 +4,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import os
 import torch
+from pathlib import Path
 
 from config import *
 from download_models import get_sam
+from construct_seg_dataset import manual_parse
 
 from sam2.build_sam import build_sam2
 from sam2.automatic_mask_generator import SAM2AutomaticMaskGenerator
@@ -29,12 +31,11 @@ hydra.core.global_hydra.GlobalHydra.instance().clear()
 
 
 config_dir = "segment_anything/configs"
-hydra.initialize(config_path=config_dir)
+hydra.initialize(config_path=config_dir, version_base='1.2')
 cfg = hydra.compose(config_name=model_cfg[:-5])
-# hydra.initialize(config_path=config_dir)
-# cfg = hydra.compose(config_name=model_cfg)
-# hydra.initialize_config_module(SAM_DIR / "configs", version_base='1.2')
 
+DATASET_IMAGE_PATH = SEG_DATASET_DIR / "all"/ "images"
+DATASET_LABEL_PATH = SEG_DATASET_DIR / "all" / "labels"
 
 sam2 = build_sam2(model_cfg, MODELS_DIR / SAM_MODEL, device=device, apply_postprocessing=False)
 
@@ -114,30 +115,33 @@ def mask_to_polygon(mask):
         polygons.append(contour)
     return polygons
 
-if __name__ == "__main__":
-    # get_sam(SAM_MODEL, MODELS_DIR / SAM_MODEL)
-    dataset_label_path = SEG_DATASET_DIR / "test" / "labels"
-    dataset_image_path = SEG_DATASET_DIR / "test"/ "images"
 
-    os.makedirs(dataset_label_path, exist_ok=True)
-    os.makedirs(dataset_image_path, exist_ok=True)
 
-    images_paths =  os.listdir(INDIVIDUAL_HOLD_DIR)[:50]
+def segment_holds():
+    dataset_label_path = SEG_DATASET_DIR / "all" / "labels"
+    dataset_image_path = SEG_DATASET_DIR / "all"/ "images"
+
+    os.makedirs(DATASET_LABEL_PATH, exist_ok=True)
+    os.makedirs(DATASET_IMAGE_PATH, exist_ok=True)
+
+    images_paths =  os.listdir(INDIVIDUAL_HOLD_DIR)[:100]
 
 
     for img_filename in images_paths: 
         hold_img_path = INDIVIDUAL_HOLD_DIR / img_filename
         image = cv2.imread(str(hold_img_path))
+
         masks = segment_one_image(hold_img_path)
         # a climbing hold should have only one mask
         # there is a lot of data so better remove anything
         # that risks confusing the model
 
-        if len(masks) == 0:
+        if len(masks) != 1:
             continue
 
         
-        m = masks
+        # m = masks
+        mask = masks[0]
         h, w = image.shape[:2]
 
         # debug_img = image.copy()
@@ -155,10 +159,6 @@ if __name__ == "__main__":
 
         cv2.imwrite(dataset_image_path / img_filename, image)
 
-        merged_mask = np.zeros_like(masks[0], dtype=np.uint8)
-        for m in masks:
-            merged_mask[m > 0] = 1  # combine
-
         # debug_img = image.copy()
         # polygons = mask_to_polygon(merged_mask)
         # for poly in polygons:
@@ -170,8 +170,8 @@ if __name__ == "__main__":
         # cv2.waitKey(0)  # press any key to continue
         # cv2.destroyAllWindows()
 
-        with open(dataset_label_path / (img_filename + '.txt'), "w") as f:
-            polygons = mask_to_polygon(merged_mask)
+        with open(dataset_label_path / (Path(img_filename).stem + '.txt'), "w") as f:
+            polygons = mask_to_polygon(mask)
             for poly in polygons:
                 if len(poly) < 3:
                     continue
@@ -186,3 +186,10 @@ if __name__ == "__main__":
                 f.write(line + "\n")
     
 
+    
+
+
+if __name__ == "__main__":
+    # get_sam(SAM_MODEL, MODELS_DIR / SAM_MODEL)
+    manual_parse()
+    # segment_holds()

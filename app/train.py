@@ -19,6 +19,18 @@ def train_1(epochs = EPOCHS):
         exist_ok=True,
     )
 
+def train_seg(epochs = EPOCHS):
+    model = YOLO(MODELS_DIR / SEG_MODEL)
+
+    results = model.train(
+        data=SEG_DATASET_DIR / "data.yaml",
+        project=BASE_DIR / "runs-seg",
+        epochs = epochs,
+        device="cuda",
+        name="train",
+        exist_ok=True,
+    )
+
 def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False):
     image_path = BASE_DIR / "dataset" / "test" / "images"
     test_images = [image_path / f for f in listdir(image_path)[:num_test_images] if isfile(join(image_path, f))]
@@ -60,12 +72,6 @@ def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False)
             save_path = INDIVIDUAL_HOLD_DIR / f"{image_path.stem}_box_{i}.jpg"
             cv2.imwrite(str(save_path), crop)
 
-def train_2():
-    '''this will train the yolov8-seg model 
-    SAM needs to be done first
-    '''
-    pass
-
 
 
 # def train_2():
@@ -103,7 +109,8 @@ def train_2():
 
 if __name__ == "__main__":
     # train_1()
-    extract_holds()
+    train_seg(2)
+    # extract_holds()
     # Load model
     # model = YOLO("yolov8n.yaml").load("yolov8n.pt")
     # # Train model on custom dataset
