@@ -1,7 +1,9 @@
 # === Custom ignores ===
-models/
+app/models/**
+app/!models/.gitkeep
 setup.sh
-dataset/
+app/dataset/**
+app/!dataset/.gitkeep
 *.pt
 runs/
 runs-seg/

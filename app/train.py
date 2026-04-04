@@ -7,8 +7,11 @@ from os.path import isfile, join
 EPOCHS = 10
 NUM_TEST_IMAGES = 1
 
-def train_classifier(epochs = EPOCHS):
-    model = YOLO(MODELS_DIR / MAIN_MODEL)
+def train_classifier(epochs = EPOCHS, resume_previous=False):
+    if resume_previous:
+        model = YOLO(BASE_DIR / "runs" / "train" / "weights" / "last.pt")
+    else:
+        model = YOLO(MODELS_DIR / MAIN_MODEL)
 
     results = model.train(
         data=BASE_DIR / "dataset" / "data.yaml",
@@ -19,6 +22,7 @@ def train_classifier(epochs = EPOCHS):
         batch=64,
         name="train",
         exist_ok=True,
+        resume=resume_previous,
     )
 
 def train_seg(epochs = EPOCHS):
@@ -74,7 +78,7 @@ def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False)
             save_path = INDIVIDUAL_HOLD_DIR / f"{image_path.stem}_box_{i}.jpg"
             cv2.imwrite(str(save_path), crop)
 if __name__ == "__main__":
-    train_classifier(1000)
+    train_classifier(1000, True)
     # train_seg(2)
     # extract_holds()
 

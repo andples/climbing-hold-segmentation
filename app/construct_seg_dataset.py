@@ -83,7 +83,6 @@ def move_images(images, src_dir, dst_dir, root=SEG_DATASET_DIR):
 
         shutil.move(src_image_path, dst_image_path)
         shutil.move(src_label_path, dst_label_path)
-        # print(src_i_dir, src_l_dir, dst_i_dir, dst_l_dir)
 
 
 def partition_dataset():
@@ -111,17 +110,9 @@ def partition_dataset():
 
 
 
-
-
-
 def manual_parse():
-    # image_paths = os.listdir(DATASET_IMAGE_PATH)
-    # label_paths = os.listdir(DATASET_LABEL_PATH)
-    # if len(image_paths) != len(label_paths):
-    #     print(f"WARNING: Mistmatch in number of images and labels {len(image_paths)} and {len(label_paths)} respectively.")
-    #     return
     image_paths, _ = get_image_label_paths()
-    # print(image_paths[0], label_paths[0])
+
     cv2.namedWindow("Manual Review", cv2.WINDOW_NORMAL)
     cv2.resizeWindow("Manual Review", 1400, 900)
 

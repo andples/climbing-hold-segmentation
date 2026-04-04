@@ -44,4 +44,4 @@ def predict_2(show_labels=True, show_conf=True):
 
 if __name__ == "__main__":
     # predict_2()
-    # predict_1(False, False)
+    predict_1(False, False)
