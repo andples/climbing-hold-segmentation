@@ -1,5 +1,7 @@
 from config import *
 from ultralytics import YOLO
+import numpy as np
+import cv2
 import os
 
 def predict_1(show_labels=True, show_conf=True):
@@ -29,19 +31,18 @@ def predict_2(show_labels=True, show_conf=True):
     results = model.predict(
         source=BASE_DIR / "test_images" / "holds",
         project=BASE_DIR / "runs-seg",
-        imgsz=640,
-        conf=0,
+        imgsz=1920,
+        conf=0.2,
         name="predict",
         exist_ok=True,
         show_labels=show_labels,
         show_conf=False,
         save=True
     )
-
-    print(results)
-    return results
-
+    for i, result in enumerate(results):
+        print(result.boxes)
+        
 
 if __name__ == "__main__":
-    # predict_2()
-    predict_1(False, False)
+    predict_2()
+    # predict_1(False, False)

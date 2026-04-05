@@ -146,5 +146,6 @@ def manual_parse():
 
     cv2.destroyAllWindows()
 
+if __name__ == "__main__":
 
-partition_dataset()
+    partition_dataset()

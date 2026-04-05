@@ -124,8 +124,8 @@ def segment_holds():
     os.makedirs(DATASET_LABEL_PATH, exist_ok=True)
     os.makedirs(DATASET_IMAGE_PATH, exist_ok=True)
 
-    images_paths =  os.listdir(INDIVIDUAL_HOLD_DIR)[:100]
-
+    images_paths =  os.listdir(INDIVIDUAL_HOLD_DIR)
+    print(images_paths[:100])
 
     for img_filename in images_paths: 
         hold_img_path = INDIVIDUAL_HOLD_DIR / img_filename
@@ -139,36 +139,11 @@ def segment_holds():
         if len(masks) != 1:
             continue
 
-        
-        # m = masks
         mask = masks[0]
         h, w = image.shape[:2]
 
-        # debug_img = image.copy()
-        # for m in masks:
-        #     if len(m) > 1:
-        #         polygons = mask_to_polygon(m)
-        #         for poly in polygons:
-        #             if len(poly) < 3:
-        #                 continue
-        #             pts = np.array(poly, dtype=np.int32).reshape((-1, 1, 2))
-        #             cv2.polylines(debug_img, [pts], isClosed=True, color=(0, 255, 0), thickness=2)
-        #         cv2.imshow("Mask Debug", debug_img)
-        #         cv2.waitKey(0)  # press any key to continue
-        #         cv2.destroyAllWindows()
-
+        # write the hold with its labels
         cv2.imwrite(dataset_image_path / img_filename, image)
-
-        # debug_img = image.copy()
-        # polygons = mask_to_polygon(merged_mask)
-        # for poly in polygons:
-        #     if len(poly) < 3:
-        #         continue
-        #     pts = np.array(poly, dtype=np.int32).reshape((-1, 1, 2))
-        #     cv2.polylines(debug_img, [pts], isClosed=True, color=(0, 255, 0), thickness=2)
-        # cv2.imshow("Mask Debug", debug_img)
-        # cv2.waitKey(0)  # press any key to continue
-        # cv2.destroyAllWindows()
 
         with open(dataset_label_path / (Path(img_filename).stem + '.txt'), "w") as f:
             polygons = mask_to_polygon(mask)
@@ -191,5 +166,5 @@ def segment_holds():
 
 if __name__ == "__main__":
     # get_sam(SAM_MODEL, MODELS_DIR / SAM_MODEL)
-    manual_parse()
     # segment_holds()
+    manual_parse()

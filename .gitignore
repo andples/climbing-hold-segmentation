@@ -1,4 +1,9 @@
 # === Custom ignores ===
+app/seg-dataset/all/**
+app/seg-dataset/test/**
+app/seg-dataset/train/**
+app/seg-dataset/valid/**
+app/individual_holds/**
 app/models/**
 app/!models/.gitkeep
 setup.sh

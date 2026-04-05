@@ -49,8 +49,8 @@ def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False)
         if debug_parent_image:
             results = model.predict(
                 source=image_path,
-                imgsz=320,
-                conf=0.25,
+                imgsz=640,
+                conf=0.4,
                 save=True,
                 project=INDIVIDUAL_HOLD_DIR,
                 save_conf=True,
@@ -60,8 +60,8 @@ def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False)
         else:
             results = model.predict(
                 source=image_path,
-                imgsz=320,
-                conf=0.25,
+                imgsz=640,
+                conf=0.4,
                 save=False,
             )
         result = results[0]
@@ -78,9 +78,9 @@ def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False)
             save_path = INDIVIDUAL_HOLD_DIR / f"{image_path.stem}_box_{i}.jpg"
             cv2.imwrite(str(save_path), crop)
 if __name__ == "__main__":
-    train_classifier(1000, True)
-    # train_seg(2)
-    # extract_holds()
+    # train_classifier(1000, True)
+    train_seg(10)
+    # extract_holds(10)
 
 
     # Load model
