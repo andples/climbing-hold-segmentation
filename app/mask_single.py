@@ -125,7 +125,6 @@ def segment_holds():
     os.makedirs(DATASET_IMAGE_PATH, exist_ok=True)
 
     images_paths =  os.listdir(INDIVIDUAL_HOLD_DIR)
-    print(images_paths[:100])
 
     for img_filename in images_paths: 
         hold_img_path = INDIVIDUAL_HOLD_DIR / img_filename
@@ -159,12 +158,14 @@ def segment_holds():
                 line = "0 " + " ".join(map(str, norm_poly))
 
                 f.write(line + "\n")
-    
+
+# def segment_whole_wall(wall_path):
+
 
     
-
 
 if __name__ == "__main__":
+    segment_whole_wall(BASE_DIR / "test_images" / "climbing_walls" / "hard.png")
     # get_sam(SAM_MODEL, MODELS_DIR / SAM_MODEL)
     # segment_holds()
-    manual_parse()
+    # manual_parse()

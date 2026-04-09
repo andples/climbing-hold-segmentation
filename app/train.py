@@ -1,5 +1,6 @@
 from config import *
 from ultralytics import YOLO
+from random import choices, seed
 import cv2
 from os import listdir, makedirs
 from os.path import isfile, join
@@ -39,7 +40,10 @@ def train_seg(epochs = EPOCHS):
 
 def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False):
     image_path = BASE_DIR / "dataset" / "test" / "images"
-    test_images = [image_path / f for f in listdir(image_path)[:num_test_images] if isfile(join(image_path, f))]
+
+    # seed(123)
+    test_images = [image_path / f for f in choices(listdir(image_path), k = num_test_images) if isfile(join(image_path, f))]
+    # test_images = [image_path / f for f in listdir(image_path)[:num_test_images] if isfile(join(image_path, f))]
 
     makedirs(INDIVIDUAL_HOLD_DIR, exist_ok=True)
 
@@ -74,15 +78,11 @@ def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False)
             x1, y1, x2, y2 = map(int, box)
 
             crop = img[y1:y2, x1:x2]
-
+            
             save_path = INDIVIDUAL_HOLD_DIR / f"{image_path.stem}_box_{i}.jpg"
             cv2.imwrite(str(save_path), crop)
+
 if __name__ == "__main__":
     # train_classifier(1000, True)
-    train_seg(10)
-    # extract_holds(10)
-
-
-    # Load model
-    # model = YOLO("yolov8n.yaml").load("yolov8n.pt")
-    # # Train model on custom dataset
+    # train_seg(10)
+    extract_holds(2)

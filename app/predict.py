@@ -4,7 +4,7 @@ import numpy as np
 import cv2
 import os
 
-def predict_1(show_labels=True, show_conf=True):
+def detection_predict_test(show_labels=True, show_conf=True, save=True):
     model_path = BASE_DIR / "runs" / "train" / "weights" / "best.pt"
     model = YOLO(model_path)
 
@@ -12,24 +12,43 @@ def predict_1(show_labels=True, show_conf=True):
         source=BASE_DIR / "test_images" / "climbing_walls",
         project=BASE_DIR / "runs",
         imgsz=640,
-        conf=0.35,
+        conf=0.2,
         name="predict",
         exist_ok=True,
         show_labels=show_labels,
         show_conf=show_conf,
-        save=True
+        save=save
     )
-
     return results
 
-
-
-def predict_2(show_labels=True, show_conf=True):
-    model_path = BASE_DIR / "runs-seg" / "train" / "weights" / "best.pt"
+def single_image_detection_predict(image_path, show_labels=True, show_conf=True, save=True):
+    model_path = BASE_DIR / "runs" / "train" / "weights" / "best.pt"
     model = YOLO(model_path)
 
     results = model.predict(
-        source=BASE_DIR / "test_images" / "holds",
+        source= image_path,
+        project=BASE_DIR / "runs",
+        imgsz=640,
+        conf=0.2,
+        name="predict",
+        exist_ok=True,
+        show_labels=show_labels,
+        show_conf=show_conf,
+        save=save
+    )
+    return results
+
+
+def segmentation_hold_predict_test(show_labels=True, show_conf=True, save=True, test_dir=None):
+    model = YOLO(model_path)
+
+    if test_dir:
+        source = test_dir
+    else:
+        source = BASE_DIR / "test_images" / "holds" 
+
+    results = model.predict(
+        source=source,
         project=BASE_DIR / "runs-seg",
         imgsz=1920,
         conf=0.2,
@@ -37,12 +56,11 @@ def predict_2(show_labels=True, show_conf=True):
         exist_ok=True,
         show_labels=show_labels,
         show_conf=False,
-        save=True
+        save=save,
     )
-    for i, result in enumerate(results):
-        print(result.boxes)
+    return 
         
 
 if __name__ == "__main__":
-    predict_2()
-    # predict_1(False, False)
+    # predict_2()
+    predict_1(False, False)
