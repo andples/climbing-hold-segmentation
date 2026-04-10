@@ -6,6 +6,10 @@ import numpy as np
 import torch
 from config import *
 
+from mask_helpers import mask_to_polygon, save_labels, normalize_polygon
+from construct_seg_dataset import manual_parse
+
+
 MODEL_CFG = "configs/sam2.1/sam2.1_hiera_s.yaml"
 
 if torch.cuda.is_available():
@@ -20,30 +24,67 @@ if DEVICE.type == "cuda":
         torch.backends.cudnn.allow_tf32 = True
 
 def segment_whole_wall(wall_path):
+    '''Given a path to a whole wall image.
+    Return an the wall's masks.
+    '''
     sam2_model = build_sam2(MODEL_CFG, MODELS_DIR / SAM_MODEL, device=DEVICE)
     predictor = SAM2ImagePredictor(sam2_model)
     
     output_dir = BASE_DIR / "runs" / "masks"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    for result in single_image_detection_predict(wall_path, False, False, False):
-        image_rgb = cv2.cvtColor(result.orig_img, cv2.COLOR_BGR2RGB)
-        predictor.set_image(image_rgb)
+    result = single_image_detection_predict(wall_path, False, False, False)
+    image_rgb = cv2.cvtColor(result.orig_img, cv2.COLOR_BGR2RGB)
+    predictor.set_image(image_rgb)
 
-        image_name = Path(result.path).stem
+    image_name = Path(result.path).stem
 
-        for i, box in enumerate(result.boxes.xyxy):
-            masks, scores, _ = predictor.predict(
-                box=box.cpu().numpy(),
-                multimask_output=True
-            )
-            best_mask = masks[np.argmax(scores)]
+    masks_arr = []
+    for i, box in enumerate(result.boxes.xyxy):
+        masks, scores, _ = predictor.predict(
+            box=box.cpu().numpy(),
+            multimask_output=True
+        )
+        best_mask = masks[np.argmax(scores)]
+        masks_arr.append(best_mask)
 
-            mask_img = (best_mask * 255).astype(np.uint8)
+    return masks_arr, result.orig_img
 
-            save_path = output_dir / f"{image_name}_hold_{i}.png"
-            cv2.imwrite(str(save_path), mask_img)
+
+def save_wall_masks(wall_path, masks, original_image):
+    # original_image = cv2.imread(str(wall_path))
+    
+    h, w = original_image.shape[:2]
+
+    mask_polygons = []
+    for mask in masks:
+        polygons = mask_to_polygon(mask)
+        if not polygons:
+            continue
+
+        polygon = max(polygons, key=lambda p: cv2.contourArea(p))
+        norm_polygon = normalize_polygon(polygon, w, h)
+        mask_polygons.append(norm_polygon)
+    
+    save_labels(wall_path, mask_polygons)
+    cv2.imwrite(str(SEG_DATASET_IMAGE_PATH / wall_path.name), original_image)
+    # save_image(new_location, image)
+
+
+    # pass
+
+            # mask_img = (best_mask * 255).astype(np.uint8)
+
+            # save_path = output_dir / f"{image_name}_hold_{i}.png"
+            # cv2.imwrite(str(save_path), mask_img)
 
 
 if __name__ == "__main__":
-    segment_whole_wall(BASE_DIR / "test_images" / "climbing_walls" / "hard.png")
+    images = [BASE_DIR / "test_images" / "climbing_walls" / "hard.png", BASE_DIR / "test_images" / "climbing_walls" / "spray.jpg"] 
+
+
+    for image_path in images:
+        masks, original_image = segment_whole_wall(image_path)
+        save_wall_masks(image_path, masks, original_image)
+
+    manual_parse()

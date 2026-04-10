@@ -12,6 +12,10 @@ MAIN_MODEL = MODELS[0]
 SEG_MODEL = MODELS[1]
 SAM_MODEL = MODELS[2]
 
+SEG_DATASET_IMAGE_PATH = SEG_DATASET_DIR / "all" / "images"
+SEG_DATASET_LABEL_PATH = SEG_DATASET_DIR / "all" / "labels"
+
+
 def simple_ui(choice_dict):
     while True:
         for i, choice in choice_dict.items():

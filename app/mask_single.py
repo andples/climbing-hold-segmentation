@@ -55,6 +55,22 @@ mask_generator_2 = SAM2AutomaticMaskGenerator(
 
 np.random.seed(3)
 
+
+def segment_one_image(image_dir):
+    image_array = cv2.imread(image_dir)
+    image = cv2.cvtColor(image_array, cv2.COLOR_BGR2RGB)
+
+    masks = mask_generator_2.generate(image)
+
+    binary_masks = [ann['segmentation'] for ann in masks
+        if ann['area'] > 100
+    ]
+
+    return binary_masks
+
+
+
+
 def show_anns(anns, borders=True):
     if len(anns) == 0:
         return
@@ -88,38 +104,9 @@ def display_seg_image(image_dir, display_mask=False):
     plt.axis('off')
     plt.show() 
 
-def segment_one_image(image_dir):
-    image_array = cv2.imread(image_dir)
-    image = cv2.cvtColor(image_array, cv2.COLOR_BGR2RGB)
-
-    masks = mask_generator_2.generate(image)
-
-    binary_masks = [ann['segmentation'] for ann in masks
-        if ann['area'] > 100
-    ]
-
-    return binary_masks
-
-def mask_to_polygon(mask):
-    contours, _ = cv2.findContours(
-        mask.astype(np.uint8),
-        cv2.RETR_EXTERNAL,
-        cv2.CHAIN_APPROX_SIMPLE
-    )
-
-    polygons = []
-    for contour in contours:
-        contour = contour.squeeze()
-        if len(contour.shape) != 2:
-            continue
-        polygons.append(contour)
-    return polygons
-
-
-
 def segment_holds():
     dataset_label_path = SEG_DATASET_DIR / "all" / "labels"
-    dataset_image_path = SEG_DATASET_DIR / "all"/ "images"
+    dataset_image_path = SEG_DATASET_DIR / "all" / "images"
 
     os.makedirs(DATASET_LABEL_PATH, exist_ok=True)
     os.makedirs(DATASET_IMAGE_PATH, exist_ok=True)
@@ -156,7 +143,6 @@ def segment_holds():
                     norm_poly.append(y / h)
 
                 line = "0 " + " ".join(map(str, norm_poly))
-
                 f.write(line + "\n")
 
 # def segment_whole_wall(wall_path):
@@ -165,7 +151,7 @@ def segment_holds():
     
 
 if __name__ == "__main__":
-    segment_whole_wall(BASE_DIR / "test_images" / "climbing_walls" / "hard.png")
+    # segment_whole_wall(BASE_DIR / "test_images" / "climbing_walls" / "hard.png")
     # get_sam(SAM_MODEL, MODELS_DIR / SAM_MODEL)
     # segment_holds()
-    # manual_parse()
+    manual_parse()
