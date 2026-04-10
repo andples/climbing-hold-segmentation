@@ -6,8 +6,7 @@ from pathlib import Path
 
 from config import *
 
-DATASET_IMAGE_PATH = SEG_DATASET_DIR / "all"/ "images"
-DATASET_LABEL_PATH = SEG_DATASET_DIR / "all" / "labels"
+
 
 PARTITION_BLOCK_SIZE = 10
 PARTITION_RATIOS = [7 / PARTITION_BLOCK_SIZE, 2 / PARTITION_BLOCK_SIZE, 1 / PARTITION_BLOCK_SIZE]
@@ -25,6 +24,7 @@ def load_label_polygons(label_path, img_shape):
             if len(parts) < 3:
                 continue
 
+            cls = parts[0]
             coords = parts[1:]
             pts = []
             for i in range(0, len(coords), 2):
@@ -32,7 +32,7 @@ def load_label_polygons(label_path, img_shape):
                 y = int(coords[i+1] * h)
                 pts.append([x, y])
 
-            polygons.append(np.array(pts, dtype=np.int32))
+            polygons.append((cls, np.array(pts, dtype=np.int32)))
 
     return polygons
 
@@ -40,13 +40,16 @@ def load_label_polygons(label_path, img_shape):
 def draw_mask(image, polygons):
     overlay = image.copy()
 
-    for poly in polygons:
+    for cls, poly in polygons:
         if len(poly) < 3:
             continue
-
-        cv2.fillPoly(overlay, [poly], color=(0, 255, 0))
-        cv2.polylines(overlay, [poly], True, (0, 0, 255), 2)
-
+        
+        if cls == 0:
+            cv2.fillPoly(overlay, [poly], color=(0, 255, 0))
+            cv2.polylines(overlay, [poly], True, (0, 0, 255), 2)
+        else:
+            cv2.fillPoly(overlay, [poly], color=(255, 100, 0))
+            cv2.polylines(overlay, [poly], True, (0, 0, 255), 2)
     return cv2.addWeighted(overlay, 0.4, image, 0.6, 0)
 
 def resize_for_display(image, max_width=1400, max_height=900):
@@ -60,8 +63,8 @@ def resize_for_display(image, max_width=1400, max_height=900):
     return cv2.resize(image, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
 
 def get_image_label_paths():
-    image_paths = os.listdir(DATASET_IMAGE_PATH)
-    label_paths = os.listdir(DATASET_LABEL_PATH)
+    image_paths = os.listdir(SEG_DATASET_IMAGE_PATH)
+    label_paths = os.listdir(SEG_DATASET_LABEL_PATH)
     if len(image_paths) != len(label_paths):
         print(f"WARNING: Mistmatch in number of images and labels {len(image_paths)} and {len(label_paths)} respectively.")
         return 
@@ -117,8 +120,8 @@ def manual_parse():
     cv2.resizeWindow("Manual Review", 1400, 900)
 
     for img_name in image_paths:
-        img_path = DATASET_IMAGE_PATH / img_name
-        label_path = DATASET_LABEL_PATH / (Path(img_name).stem + ".txt")
+        img_path = SEG_DATASET_IMAGE_PATH / img_name
+        label_path = SEG_DATASET_LABEL_PATH / (Path(img_name).stem + ".txt")
 
         image = cv2.imread(str(img_path))
         if image is None:

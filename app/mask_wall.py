@@ -4,6 +4,10 @@ from predict import single_image_detection_predict
 import cv2
 import numpy as np
 import torch
+import os
+
+from random import seed, choices
+
 from config import *
 
 from mask_helpers import mask_to_polygon, save_labels, normalize_polygon
@@ -34,6 +38,7 @@ def segment_whole_wall(wall_path):
     output_dir.mkdir(parents=True, exist_ok=True)
 
     result = single_image_detection_predict(wall_path, False, False, False)
+
     image_rgb = cv2.cvtColor(result.orig_img, cv2.COLOR_BGR2RGB)
     predictor.set_image(image_rgb)
 
@@ -46,45 +51,50 @@ def segment_whole_wall(wall_path):
             multimask_output=True
         )
         best_mask = masks[np.argmax(scores)]
-        masks_arr.append(best_mask)
+        cls = int(result.boxes.cls[i].item())
+        masks_arr.append((cls, best_mask))
 
     return masks_arr, result.orig_img
 
 
 def save_wall_masks(wall_path, masks, original_image):
-    # original_image = cv2.imread(str(wall_path))
-    
     h, w = original_image.shape[:2]
 
     mask_polygons = []
-    for mask in masks:
+    for cls, mask in masks:
         polygons = mask_to_polygon(mask)
         if not polygons:
             continue
 
         polygon = max(polygons, key=lambda p: cv2.contourArea(p))
         norm_polygon = normalize_polygon(polygon, w, h)
-        mask_polygons.append(norm_polygon)
+        mask_polygons.append((cls, norm_polygon))
     
     save_labels(wall_path, mask_polygons)
     cv2.imwrite(str(SEG_DATASET_IMAGE_PATH / wall_path.name), original_image)
-    # save_image(new_location, image)
+  
+def mask_n_walls(n, wall_dir):
+    walls_paths = choices(os.listdir(wall_dir), k = n)
+    for wall_name in walls_paths:
+        wall_path = wall_dir / wall_name
+        masks, original_image = segment_whole_wall(wall_path)
+        save_wall_masks(wall_path, masks, original_image)
 
-
-    # pass
-
-            # mask_img = (best_mask * 255).astype(np.uint8)
-
-            # save_path = output_dir / f"{image_name}_hold_{i}.png"
-            # cv2.imwrite(str(save_path), mask_img)
-
+def mask_single_wall(wall_dir):
+    masks, original_image = segment_whole_wall(wall_dir)
+    save_wall_masks(wall_dir, masks, original_image)
 
 if __name__ == "__main__":
-    images = [BASE_DIR / "test_images" / "climbing_walls" / "hard.png", BASE_DIR / "test_images" / "climbing_walls" / "spray.jpg"] 
-
-
-    for image_path in images:
-        masks, original_image = segment_whole_wall(image_path)
-        save_wall_masks(image_path, masks, original_image)
-
+    # seed(1234)
+    # mask_n_walls(25, DETECTION_DATASET_DIR / "train" / "images")
+    
+    mask_single_wall(BASE_DIR / "test_images" / "climbing_walls" / "boulderCO.jpeg")
     manual_parse()
+    
+
+    # images = [BASE_DIR / "test_images" / "climbing_walls" / "hard.png", BASE_DIR / "test_images" / "climbing_walls" / "spray.jpg"] 
+
+
+    # for image_path in images:
+    #     masks, original_image = segment_whole_wall(image_path)
+    #     save_wall_masks(image_path, masks, original_image)

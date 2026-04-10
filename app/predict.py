@@ -11,7 +11,7 @@ def detection_predict_test(show_labels=True, show_conf=True, save=True):
     results = model.predict(
         source=BASE_DIR / "test_images" / "climbing_walls",
         project=BASE_DIR / "runs",
-        imgsz=640,
+        imgsz=608,
         conf=0.2,
         name="predict",
         exist_ok=True,
@@ -25,16 +25,20 @@ def single_image_detection_predict(image_path, show_labels=True, show_conf=True,
     model_path = BASE_DIR / "runs" / "train" / "weights" / "best.pt"
     model = YOLO(model_path)
 
+
     result = model.predict(
         source= image_path,
         project=BASE_DIR / "runs",
-        imgsz=640,
-        conf=0.2,
+        imgsz=608,
         name="predict",
         exist_ok=True,
         show_labels=show_labels,
         show_conf=show_conf,
-        save=save
+        save=save,
+        conf=0.05,
+        iou=0.2,
+        augment=True,
+        max_det=500,
     )
     return result[0]
 

@@ -34,7 +34,8 @@ def save_labels(img_filename, polygons):
     Polygons should already be normalized
     '''
     with open(SEG_DATASET_LABEL_PATH / (Path(img_filename).stem + '.txt'), "w") as f:
-        for poly in polygons:
-            line = "0 " + " ".join(map(str, poly))
+
+        for cls, poly in polygons:
+            line = f"{cls} " + " ".join(map(str, poly))
             f.write(line + "\n")
 
