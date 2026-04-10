@@ -3,6 +3,7 @@ import os
 import numpy as np
 import shutil
 from pathlib import Path
+import glob
 
 from config import *
 
@@ -77,11 +78,12 @@ def move_images(images, src_dir, dst_dir, root=SEG_DATASET_DIR):
     dst_images_dir = root / dst_dir / "images"
     dst_labels_dir = root / dst_dir / "labels"
     for image in images:
+        image_extension = Path(image).suffix
         filename = Path(image).stem
-        src_image_path = src_images_dir / (filename + '.jpg')
+        src_image_path = src_images_dir / (filename + image_extension)
         src_label_path = src_labels_dir / (filename + ".txt")
 
-        dst_image_path = dst_images_dir / (filename + '.jpg')
+        dst_image_path = dst_images_dir / (filename + image_extension)
         dst_label_path = dst_labels_dir / (filename + ".txt")
 
         shutil.move(src_image_path, dst_image_path)
@@ -149,6 +151,17 @@ def manual_parse():
 
     cv2.destroyAllWindows()
 
-if __name__ == "__main__":
+def wipe_dataset():
+    uinp = input("Are you sure you would like to wipe the SEGMENTATION DATASET: (y or yes)")
+    if uinp.lower() != 'y' and uinp.lower() != 'yes':
+        return
+    dirs = [SEG_DATASET_DIR / "test", SEG_DATASET_DIR / "train", SEG_DATASET_DIR / "valid"]
+    for _dir in dirs:
+        for f1, f2 in zip(glob.glob(str(_dir / 'images' / '*')), glob.glob(str(_dir / 'labels' / '*'))):
+            print(f1, f2)
+    
 
-    partition_dataset()
+
+if __name__ == "__main__":
+    wipe_dataset()
+    # partition_dataset()
