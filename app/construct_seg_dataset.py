@@ -158,10 +158,11 @@ def wipe_dataset():
     dirs = [SEG_DATASET_DIR / "test", SEG_DATASET_DIR / "train", SEG_DATASET_DIR / "valid"]
     for _dir in dirs:
         for f1, f2 in zip(glob.glob(str(_dir / 'images' / '*')), glob.glob(str(_dir / 'labels' / '*'))):
-            print(f1, f2)
+            os.remove(f1)
+            os.remove(f2)
     
 
 
 if __name__ == "__main__":
-    wipe_dataset()
-    # partition_dataset()
+    # wipe_dataset()
+    partition_dataset()

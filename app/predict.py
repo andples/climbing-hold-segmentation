@@ -25,7 +25,6 @@ def single_image_detection_predict(image_path, show_labels=True, show_conf=True,
     model_path = BASE_DIR / "runs" / "train" / "weights" / "best.pt"
     model = YOLO(model_path)
 
-
     result = model.predict(
         source= image_path,
         project=BASE_DIR / "runs",
@@ -44,6 +43,7 @@ def single_image_detection_predict(image_path, show_labels=True, show_conf=True,
 
 
 def segmentation_hold_predict_test(show_labels=True, show_conf=True, save=True, test_dir=None):
+    model_path = BASE_DIR / "runs-seg" / "train" / "weights" / "best.pt"
     model = YOLO(model_path)
 
     if test_dir:
@@ -54,17 +54,17 @@ def segmentation_hold_predict_test(show_labels=True, show_conf=True, save=True, 
     results = model.predict(
         source=source,
         project=BASE_DIR / "runs-seg",
-        imgsz=1920,
-        conf=0.2,
+        imgsz=608,
+        conf=0.5,
         name="predict",
         exist_ok=True,
         show_labels=show_labels,
         show_conf=False,
+        show_boxes=False,
         save=save,
     )
     return 
         
 
 if __name__ == "__main__":
-    # predict_2()
-    predict_1(False, False)
+    segmentation_hold_predict_test(test_dir=BASE_DIR / "test_images" / "climbing_walls")

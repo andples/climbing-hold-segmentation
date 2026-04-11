@@ -19,14 +19,14 @@ def train_classifier(epochs = EPOCHS, resume_previous=False):
         project=BASE_DIR / "runs",
         epochs = epochs,
         device="cuda",
-        imgsz=600,
+        imgsz=608,
         batch=64,
         name="train",
         exist_ok=True,
         resume=resume_previous,
     )
 
-def train_seg(epochs = EPOCHS):
+def train_seg(epochs = EPOCHS, resume_previous=False):
     model = YOLO(MODELS_DIR / SEG_MODEL)
 
     results = model.train(
@@ -34,8 +34,14 @@ def train_seg(epochs = EPOCHS):
         project=BASE_DIR / "runs-seg",
         epochs = epochs,
         device="cuda",
+        imgsz=640,
+        batch=4,
         name="train",
         exist_ok=True,
+        mask_ratio=1,
+        workers=0,
+        retina_masks=True,
+        resume=resume_previous
     )
 
 def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False):
@@ -84,5 +90,5 @@ def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False)
 
 if __name__ == "__main__":
     # train_classifier(1000, True)
-    # train_seg(10)
-    extract_holds(2)
+    # extract_holds(2)
+    train_seg(25)

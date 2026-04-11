@@ -1,16 +1,15 @@
-from sam2.build_sam import build_sam2
-from sam2.sam2_image_predictor import SAM2ImagePredictor
-from predict import single_image_detection_predict
 import cv2
 import numpy as np
 import torch
 import os
-
 from random import seed, choices
 
-from config import *
+from sam2.build_sam import build_sam2
+from sam2.sam2_image_predictor import SAM2ImagePredictor
 
+from config import *
 from mask_helpers import mask_to_polygon, save_labels, normalize_polygon
+from predict import single_image_detection_predict
 from construct_seg_dataset import manual_parse
 
 
@@ -73,9 +72,12 @@ def save_wall_masks(wall_path, masks, original_image):
     save_labels(wall_path, mask_polygons)
     cv2.imwrite(str(SEG_DATASET_IMAGE_PATH / wall_path.name), original_image)
   
-def mask_n_walls(n, wall_dir):
+def mask_n_walls(n, wall_dir, print_steps=False):
+
     walls_paths = choices(os.listdir(wall_dir), k = n)
+    # i = 0
     for wall_name in walls_paths:
+        # print("") if print_steps
         wall_path = wall_dir / wall_name
         masks, original_image = segment_whole_wall(wall_path)
         save_wall_masks(wall_path, masks, original_image)
@@ -86,10 +88,10 @@ def mask_single_wall(wall_dir):
 
 if __name__ == "__main__":
     # seed(1234)
-    # mask_n_walls(25, DETECTION_DATASET_DIR / "train" / "images")
+    mask_n_walls(50, DETECTION_DATASET_DIR / "train" / "images")
     
-    mask_single_wall(BASE_DIR / "test_images" / "climbing_walls" / "boulderCO.jpeg")
-    manual_parse()
+    # mask_single_wall(BASE_DIR / "test_images" / "climbing_walls" / "boulderCO.jpeg")
+    # manual_parse()
     
 
     # images = [BASE_DIR / "test_images" / "climbing_walls" / "hard.png", BASE_DIR / "test_images" / "climbing_walls" / "spray.jpg"] 
