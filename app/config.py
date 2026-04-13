@@ -9,7 +9,8 @@ DETECTION_DATASET_DIR = BASE_DIR / "dataset"
 SEG_DATASET_DIR = BASE_DIR / "seg-dataset"
 
 
-MODELS = ["yolov8m.pt", "yolov8m-seg.pt", "sam2.1_hiera_s.yaml"]
+MODELS = ["yolo26l.pt", "yolo26l-seg.pt", "sam2.1_hiera_s.yaml"]
+# MODELS = ["yolov8m.pt", "yolov8m-seg.pt", "sam2.1_hiera_s.yaml"]
 MAIN_MODEL = MODELS[0]
 SEG_MODEL = MODELS[1]
 SAM_MODEL = MODELS[2]

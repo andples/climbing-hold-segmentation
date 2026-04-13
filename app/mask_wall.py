@@ -116,6 +116,6 @@ if __name__ == "__main__":
 
     # mask_n_walls(50, DETECTION_DATASET_DIR / "train" / "images")
 
-    dirs = [DETECTION_DATASET_DIR / "train" / "images", DETECTION_DATASET_DIR / "test" / "images", DETECTION_DATASET_DIR / "valid" / "images"]    
-    mask_all_walls(dirs, print_steps=True)
-
+    # dirs = [DETECTION_DATASET_DIR / "train" / "images", DETECTION_DATASET_DIR / "test" / "images", DETECTION_DATASET_DIR / "valid" / "images"]    
+    # mask_all_walls(dirs, print_steps=True)
+    manual_parse()

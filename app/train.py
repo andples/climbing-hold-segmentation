@@ -8,6 +8,26 @@ from os.path import isfile, join
 EPOCHS = 10
 NUM_TEST_IMAGES = 1
 
+# def train_classifier(epochs = EPOCHS, resume_previous=False):
+    # DEPRECEATED FOR MOVING TO yolo26
+#     if resume_previous:
+#         model = YOLO(BASE_DIR / "runs" / "train" / "weights" / "last.pt")
+#     else:
+#         model = YOLO(MODELS_DIR / MAIN_MODEL)
+
+#     results = model.train(
+#         data=BASE_DIR / "dataset" / "data.yaml",
+#         project=BASE_DIR / "runs",
+#         epochs = epochs,
+#         device="cuda",
+#         imgsz=608,
+#         batch=64,
+#         name="train",
+#         exist_ok=True,
+#         resume=resume_previous,
+#     )
+
+
 def train_classifier(epochs = EPOCHS, resume_previous=False):
     if resume_previous:
         model = YOLO(BASE_DIR / "runs" / "train" / "weights" / "last.pt")
@@ -17,13 +37,22 @@ def train_classifier(epochs = EPOCHS, resume_previous=False):
     results = model.train(
         data=BASE_DIR / "dataset" / "data.yaml",
         project=BASE_DIR / "runs",
-        epochs = epochs,
+        epochs=EPOCHS,
         device="cuda",
-        imgsz=608,
-        batch=64,
         name="train",
         exist_ok=True,
-        resume=resume_previous,
+        imgsz=1280,
+        batch=8,
+        mosaic=1.0,
+        scale=0.5,
+        fliplr=0.5,
+        hsv_h=0.015,
+        hsv_s=0.7,
+        hsv_v=0.4,
+        patience=75,
+        cos_lr=True,
+        warmup_epochs=5,
+        resume=resume_previous
     )
 
 def train_seg(epochs = EPOCHS, resume_previous=False):
@@ -89,6 +118,6 @@ def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False)
             cv2.imwrite(str(save_path), crop)
 
 if __name__ == "__main__":
-    # train_classifier(1000, True)
+    train_classifier(500, True)
     # extract_holds(2)
-    train_seg(25)
+    # train_seg(25)
