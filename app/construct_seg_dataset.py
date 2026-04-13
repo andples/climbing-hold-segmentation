@@ -8,7 +8,6 @@ import glob
 from config import *
 
 
-
 PARTITION_BLOCK_SIZE = 10
 PARTITION_RATIOS = [7 / PARTITION_BLOCK_SIZE, 2 / PARTITION_BLOCK_SIZE, 1 / PARTITION_BLOCK_SIZE]
 
@@ -155,7 +154,7 @@ def wipe_dataset():
     uinp = input("Are you sure you would like to wipe the SEGMENTATION DATASET: (y or yes)")
     if uinp.lower() != 'y' and uinp.lower() != 'yes':
         return
-    dirs = [SEG_DATASET_DIR / "test", SEG_DATASET_DIR / "train", SEG_DATASET_DIR / "valid"]
+    dirs = [SEG_DATASET_DIR / "all", SEG_DATASET_DIR / "test", SEG_DATASET_DIR / "train", SEG_DATASET_DIR / "valid"]
     for _dir in dirs:
         for f1, f2 in zip(glob.glob(str(_dir / 'images' / '*')), glob.glob(str(_dir / 'labels' / '*'))):
             os.remove(f1)
@@ -164,5 +163,5 @@ def wipe_dataset():
 
 
 if __name__ == "__main__":
-    # wipe_dataset()
-    partition_dataset()
+    wipe_dataset()
+    # partition_dataset()
