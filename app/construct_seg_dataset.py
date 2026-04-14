@@ -163,5 +163,5 @@ def wipe_dataset():
 
 
 if __name__ == "__main__":
-    wipe_dataset()
-    # partition_dataset()
+    # wipe_dataset()
+    partition_dataset()

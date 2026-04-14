@@ -56,20 +56,28 @@ def train_classifier(epochs = EPOCHS, resume_previous=False):
     )
 
 def train_seg(epochs = EPOCHS, resume_previous=False):
-    model = YOLO(MODELS_DIR / SEG_MODEL)
+    if resume_previous:
+        model = YOLO(BASE_DIR / "runs-seg" / "train" / "weights" / "last.pt")
+    else:
+        model = YOLO(MODELS_DIR / SEG_MODEL)
+
+    # model = YOLO(MODELS_DIR / SEG_MODEL)
 
     results = model.train(
         data=SEG_DATASET_DIR / "data.yaml",
         project=BASE_DIR / "runs-seg",
         epochs = epochs,
+        name="train",
         device="cuda",
+        exist_ok=True,
         imgsz=640,
         batch=4,
-        name="train",
-        exist_ok=True,
+        retina_masks=True,
         mask_ratio=1,
         workers=0,
-        retina_masks=True,
+        patience=75,
+        cos_lr=True,
+        warmup_epochs=5,
         resume=resume_previous
     )
 
@@ -118,6 +126,6 @@ def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False)
             cv2.imwrite(str(save_path), crop)
 
 if __name__ == "__main__":
-    train_classifier(500, True)
+    # train_classifier(500, True)
     # extract_holds(2)
-    # train_seg(25)
+    train_seg(250, resume_previous=True)

@@ -40,7 +40,7 @@ def segment_whole_wall(wall_path):
     output_dir = BASE_DIR / "runs" / "masks"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    result = single_image_detection_predict(wall_path, False, False, False)
+    result = single_image_detection_predict(wall_path)
 
     image_rgb = cv2.cvtColor(result.orig_img, cv2.COLOR_BGR2RGB)
     predictor.set_image(image_rgb)
@@ -78,20 +78,23 @@ def save_wall_masks(wall_path, masks, original_image):
     cv2.imwrite(str(SEG_DATASET_IMAGE_PATH / wall_path.name), original_image)
   
 
-def mask_all_walls(wall_dirs, print_steps=False):
+def mask_all_walls(wall_dirs, start=0):
     '''input will be a list of directories that contain multiple
     wall images. built for use of masking all walls in the original
     dataset to be used in the segmentation dataset.
     '''
+    # join all wal
+    walls = []
     for wall_dir in wall_dirs:
-        if print_steps:
-            print(f"Beginning on directory: {wall_dir}")
-        for i, wall_name in tqdm(enumerate(os.listdir(wall_dir)), desc="Annotating"):
-            wall_path = wall_dir / wall_name
-            mask_single_wall(wall_path)
+        for wall_path in os.listdir(wall_dir):
+            walls.append(wall_dir / wall_path)
+    walls = walls[start:]
+    for i, wall_path in tqdm(enumerate(walls), desc="Annotating"):
+        mask_single_wall(wall_path)
 
 
-def mask_n_walls(n, wall_dir, print_steps=False):
+
+def mask_n_random_walls(n, wall_dir, print_steps=False):
 
     walls_paths = choices(os.listdir(wall_dir), k = n)
     # i = 0
@@ -105,17 +108,16 @@ def mask_n_walls(n, wall_dir, print_steps=False):
         # masks, original_image = segment_whole_wall(wall_path)
         # save_wall_masks(wall_path, masks, original_image)
 
-def mask_single_wall(wall_dir):
-    masks, original_image = segment_whole_wall(wall_dir)
-    save_wall_masks(wall_dir, masks, original_image)
+def mask_single_wall(wall_path):
+    masks, original_image = segment_whole_wall(wall_path)
+    save_wall_masks(wall_path, masks, original_image)
 
 if __name__ == "__main__":
     # single wall mask
-    # mask_single_wall(BASE_DIR / "test_images" / "climbing_walls" / "boulderCO.jpeg")
+    # mask_single_wall(BASE_DIR / "test_images" / "climbing_walls" / "WallLargeHD_Color.jpg")
 
-
-    # mask_n_walls(50, DETECTION_DATASET_DIR / "train" / "images")
+    # mask_n_random_walls(50, DETECTION_DATASET_DIR / "train" / "images")
 
     # dirs = [DETECTION_DATASET_DIR / "train" / "images", DETECTION_DATASET_DIR / "test" / "images", DETECTION_DATASET_DIR / "valid" / "images"]    
-    # mask_all_walls(dirs, print_steps=True)
+    # mask_all_walls(dirs, start=0)
     manual_parse()

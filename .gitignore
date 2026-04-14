@@ -16,6 +16,7 @@ app/dataset/**
 app/!dataset/.gitkeep
 app/runs-archive
 *.pt
+**.cache
 runs/
 runs-seg/
 # Byte-compiled / optimized / DLL files
