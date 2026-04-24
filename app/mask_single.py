@@ -145,10 +145,6 @@ def segment_holds():
                 line = "0 " + " ".join(map(str, norm_poly))
                 f.write(line + "\n")
 
-# def segment_whole_wall(wall_path):
-
-
-    
 
 if __name__ == "__main__":
     # segment_whole_wall(BASE_DIR / "test_images" / "climbing_walls" / "hard.png")

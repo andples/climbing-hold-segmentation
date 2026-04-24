@@ -4,16 +4,18 @@ import numpy as np
 import cv2
 import os
 
-def detection_predict_test(show_labels=True, show_conf=True, save=True):
+DETECTION_IOU = 0.7
+
+def detection_predict_test(show_labels=True, show_conf=True, save=True, image_dir=BASE_DIR / "test_images" / "climbing_walls"):
     model_path = BASE_DIR / "runs" / "train" / "weights" / "best.pt"
     model = YOLO(model_path)
 
     results = model.predict(
-        source=BASE_DIR / "test_images" / "climbing_walls",
+        source=image_dir,
         project=BASE_DIR / "runs",
         imgsz=1280,
         conf=0.5,
-        iou=0.2,
+        iou=DETECTION_IOU,
         name="predict",
         exist_ok=True,
         show_labels=show_labels,
@@ -34,7 +36,7 @@ def single_image_detection_predict(image_path):
         exist_ok=True,
         imgsz=1280,
         conf=0.5,
-        iou=0.2,
+        iou=DETECTION_IOU,
         max_det=500,
     )
     return result[0]
@@ -65,5 +67,7 @@ def segmentation_hold_predict_test(show_labels=True, show_conf=True, save=True, 
         
 
 if __name__ == "__main__":
-    # detection_predict_test(False, False, True)
-    segmentation_hold_predict_test(test_dir=BASE_DIR / "test_images" / "climbing_walls")
+    detection_predict_test(show_conf=False, show_labels=False)
+    # detection_predict_test(False, False, True, image_dir=BASE_DIR / "test_images" / "VolumeFinder")
+    # detection_predict_test(False, False, True, image_dir=BASE_DIR / "test_images" / "HoldFinder")
+    # segmentation_hold_predict_test(test_dir=BASE_DIR / "test_images" / "climbing_walls")

@@ -33,7 +33,7 @@ predictor = SAM2ImagePredictor(sam2_model)
 
 def segment_whole_wall(wall_path):
     '''Given a path to a whole wall image.
-    Return an the wall's masks.
+    Return the wall's masks and the origianl image.
     '''
 
     
