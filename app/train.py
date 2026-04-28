@@ -64,11 +64,12 @@ def train_classifier(epochs = EPOCHS, resume_previous=False, from_best=False):
 def train_seg(epochs = EPOCHS, resume_previous=False, from_best=False):
     if resume_previous:
         model = YOLO(BASE_DIR / "runs-seg" / "train" / "weights" / "last.pt")
+        model.train(resume=True)
+        return
     elif from_best:
         model = YOLO(BASE_DIR / "runs-seg" / "train" / "weights" / "best.pt")
     else:
         model = YOLO(MODELS_DIR / SEG_MODEL)
-
     results = model.train(
         data=SEG_DATASET_DIR / "data.yaml",
         project=BASE_DIR / "runs-seg",
@@ -86,18 +87,19 @@ def train_seg(epochs = EPOCHS, resume_previous=False, from_best=False):
         hsv_s=0.7,
         hsv_v=0.4,
         scale=0.5,
-        lr0=0.01 if not (resume_previous or from_best) else 0.0001,
+        lr0=0.01 if not from_best else 0.0001,
         lrf=0.01,
         workers=0,
         patience=75,
         cos_lr=True,
-        warmup_epochs=5  if not (resume_previous or from_best) else 0,
+        warmup_epochs=5 if not from_best else 0,
         resume=resume_previous and not from_best
     )
 
 def print_best_epoch(weights_path):
     ckpt = torch.load(weights_path, map_location='cpu', weights_only=False)
     print(ckpt['epoch'])
+    print(ckpt['train_args'])
 
 def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False):
 
@@ -179,8 +181,22 @@ def training_ui():
             print("Invalid input.")
             continue
 
+import torch
 if __name__ == "__main__":
-    training_ui()
+    # training_ui()
+    # print_best_epoch(BASE_DIR / 'runs-seg/train/weights/last.pt')
     # train_classifier(500, True)
-    # print_best_epoch(BASE_DIR / 'runs-seg/train/weights/best.pt')
     # train_seg(epochs=500, resume_previous=False, from_best=True)
+    train_seg(-1, True, False)
+
+
+    #
+    # ckpt_path = BASE_DIR / "runs-seg" / "train" / "weights" / "last.pt"
+    # ckpt = torch.load(ckpt_path, map_location='cpu', weights_only=False)
+    # print(ckpt['train_args'])  # see everything that's locked in
+    # ckpt['train_args']['amp'] = False
+    # ckpt['train_args']['resume'] = True
+    # ckpt['train_args']['optimizer'] = 'AdamW'  # auto was overriding lr0/momentum
+    # torch.save(ckpt, ckpt_path)
+    # print(ckpt['train_args'])
+    # print("Done")

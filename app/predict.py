@@ -54,8 +54,8 @@ def segmentation_hold_predict_test(show_labels=True, show_conf=True, save=True, 
     results = model.predict(
         source=source,
         project=BASE_DIR / "runs-seg",
-        imgsz=608,
-        conf=0.5,
+        imgsz=1920,
+        conf=0.3,
         name="predict",
         exist_ok=True,
         show_labels=show_labels,
@@ -67,7 +67,7 @@ def segmentation_hold_predict_test(show_labels=True, show_conf=True, save=True, 
         
 
 if __name__ == "__main__":
-    detection_predict_test(show_conf=False, show_labels=False)
+    # detection_predict_test(show_conf=False, show_labels=False)
     # detection_predict_test(False, False, True, image_dir=BASE_DIR / "test_images" / "VolumeFinder")
     # detection_predict_test(False, False, True, image_dir=BASE_DIR / "test_images" / "HoldFinder")
-    # segmentation_hold_predict_test(test_dir=BASE_DIR / "test_images" / "climbing_walls")
+    segmentation_hold_predict_test(test_dir=BASE_DIR / "test_images" / "climbing_walls")
