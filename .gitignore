@@ -18,6 +18,9 @@ app/seg_dataset/**
 app/!seg_dataset/.gitkeep
 app/runs-archive
 app/models/**
+app/segment_anything/detection_sam_masks/masks/*
+app/!segment_anything/detection_sam_masks/masks/.gitkeep
+
 *.pt
 !app/best_weights/*.pt
 **.cache
@@ -29,6 +32,7 @@ __pycache__/
 *$py.class
 
 env/*
+.env
 
 # C extensions
 *.so
