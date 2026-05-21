@@ -1,10 +1,7 @@
 from ultralytics import YOLO
 from config import *
-import kaggle
 import wget
 import os
-import zipfile
-import urllib.request
 
 
 def get_sam(model_name, model_path):

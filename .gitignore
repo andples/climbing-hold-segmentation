@@ -20,7 +20,8 @@ app/runs-archive
 app/models/**
 app/segment_anything/detection_sam_masks/masks/*
 app/!segment_anything/detection_sam_masks/masks/.gitkeep
-
+app/segment_anything/detection_sam_masks/overlays/*
+app/!segment_anything/detection_sam_masks/overlays/.gitkeep
 *.pt
 !app/best_weights/*.pt
 **.cache
