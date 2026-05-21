@@ -2,13 +2,34 @@
 Python version: 3.12.3
 Pip version: pip 24.0
 
+
 You will need to have your own virtual environment or the same requirements installed into your global python environment.
 
 Use the following to install the pip requirements: (Note: there is A LOT of dependencies and the 
 environment will be ~6GB, I recommened using a venv and not installing globally)
 
+## NOTE: A LOT OF TRAINING WAS DONE ON A RTX5090 WHICH REQUIRED CUSTOM INSTALLATIONS OF TORCH AND CUDA.
+## IT IS NOT GUARANTEED THAT FOLLOWING THE GUIDE BELOW WILL WORK FOR YOUR MACHINE. GOOD LUCK!
+
+# also feel free to use your own venv but no guarantee that will work
+
+# 1. Create venv
+python3.12 -m venv env
+source env/bin/activate
+
+# 2. Install PyTorch with CUDA 12.8
+pip install torch torchvision --index-url https://download.pytorch.org/whl/nightly/cu128
+
+# 3. Install remaining dependencies
 pip install -r requirements.txt
 
+# 4. Install dependencies
+python app/fetch_dependencies.py
+
+# 5. Run inference using pre-trained weights
+python app/main.py
+
+##
 This project uses the "Climbing Holds and Volumes" dataset by Blackcreed.
 
 Download the dataset from 
