@@ -1,7 +1,5 @@
 '''
-This file was written with help from an LLM
-to streamline the process.
-
+This file was written with help from Claude Sonnet 4.6
 '''
 import pandas as pd
 from config import *
@@ -40,22 +38,37 @@ def plot_metrics(csv_path, output_path, metrics):
     plt.savefig(full_path, dpi=300)
     print(f"Saved to {full_path}")
 
+def get_best_epoch(csv_path, metric="metrics/mAP50(B)"):
+    df = pd.read_csv(csv_path)
+    df.columns = df.columns.str.strip()
+    best_idx = df[metric].idxmax()
+    best_epoch = int(df['epoch'][best_idx]) + 1
+    best_value = df[metric][best_idx]
+    print(f"Best epoch: {best_epoch} ({metric}: {best_value:.4f})")
+    return best_epoch
+
+# Usage
+
 if __name__ == "__main__":
-    base = BASE_DIR / "runs" / "train"
-    csv  = base / "results.csv"
+    get_best_epoch(BASE_DIR / "runs" / "train" / "results.csv")
+    get_best_epoch(BASE_DIR / "runs-seg" / "train" / "results.csv")
 
-    plot_metrics(
-        csv, base,
-        metrics=[
-            {"col": "metrics/mAP50(B)",    "label": "mAP50"},
-            {"col": "metrics/mAP50-95(B)", "label": "mAP50-95"},
-        ]
-    )
 
-    plot_metrics(
-        csv, base,
-        metrics=[
-            {"col": "metrics/precision(B)", "label": "Precision"},
-            {"col": "metrics/recall(B)",    "label": "Recall"},
-        ]
-)
+    # base = BASE_DIR / "runs" / "train"
+    # csv  = base / "results.csv"
+
+    # plot_metrics(
+    #     csv, base,
+    #     metrics=[
+    #         {"col": "metrics/mAP50(B)",    "label": "mAP50"},
+    #         {"col": "metrics/mAP50-95(B)", "label": "mAP50-95"},
+    #     ]
+    # )
+
+    # plot_metrics(
+    #     csv, base,
+    #     metrics=[
+    #         {"col": "metrics/precision(B)", "label": "Precision"},
+    #         {"col": "metrics/recall(B)",    "label": "Recall"},
+    #     ]
+# )

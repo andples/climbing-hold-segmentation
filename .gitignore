@@ -14,8 +14,12 @@ app/!models/.gitkeep
 setup.sh
 app/dataset/**
 app/!dataset/.gitkeep
+app/seg_dataset/**
+app/!seg_dataset/.gitkeep
 app/runs-archive
+app/models/**
 *.pt
+!app/best_weights/*.pt
 **.cache
 runs/
 runs-seg/

@@ -2,11 +2,10 @@ import cv2
 import os
 import numpy as np
 import shutil
-from pathlib import Path
 import glob
+from pathlib import Path
 
 from config import *
-
 
 PARTITION_BLOCK_SIZE = 10
 PARTITION_RATIOS = [7 / PARTITION_BLOCK_SIZE, 2 / PARTITION_BLOCK_SIZE, 1 / PARTITION_BLOCK_SIZE]
@@ -39,7 +38,6 @@ def load_label_polygons(label_path, img_shape):
 
 def draw_mask(image, polygons):
     overlay = image.copy()
-
     for cls, poly in polygons:
         if len(poly) < 3:
             continue
@@ -56,7 +54,6 @@ def resize_for_display(image, max_width=1400, max_height=900):
     h, w = image.shape[:2]
 
     scale = min(max_width / w, max_height / h)
-
     new_w = int(w * scale)
     new_h = int(h * scale)
 
@@ -91,7 +88,7 @@ def move_images(images, src_dir, dst_dir, root=SEG_DATASET_DIR):
 
 def partition_dataset():
     '''Seperate data from test into train and valid sets
-    at a ratio of approximately 7:2:1 
+    at a ratio of 7:2:1 
     '''
     os.makedirs(SEG_DATASET_DIR / "train" / "images", exist_ok=True)
     os.makedirs(SEG_DATASET_DIR / "train" / "labels", exist_ok=True)
@@ -112,9 +109,10 @@ def partition_dataset():
         move_images(val_subset, "all", "valid")
         move_images(test_subset, "all", "test")
 
-
-
 def manual_parse():
+    '''Enable manual review of YOLO+SAM masks to remove
+    outliers and get an idea of the accuracy of the pipeline
+    '''
     image_paths, _ = get_image_label_paths()
 
     cv2.namedWindow("Manual Review", cv2.WINDOW_NORMAL)

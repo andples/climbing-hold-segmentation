@@ -1,3 +1,11 @@
+'''
+Author: andples
+This file is completely deprecated and should not be used without
+refactoring. Was originally used to extract all detected holds
+from a wall and then save their respective masks per image.
+Moved to a image by image masking process in mask_wall.py
+'''
+
 import cv2
 import hydra
 import matplotlib.pyplot as plt
@@ -29,7 +37,6 @@ config_dir = SAM_DIR / "configs"
 
 hydra.core.global_hydra.GlobalHydra.instance().clear()
 
-
 config_dir = "segment_anything/configs"
 hydra.initialize(config_path=config_dir, version_base='1.2')
 cfg = hydra.compose(config_name=model_cfg[:-5])
@@ -53,9 +60,6 @@ mask_generator_2 = SAM2AutomaticMaskGenerator(
     use_m2m=False,
 )
 
-np.random.seed(3)
-
-
 def segment_one_image(image_dir):
     image_array = cv2.imread(image_dir)
     image = cv2.cvtColor(image_array, cv2.COLOR_BGR2RGB)
@@ -67,9 +71,6 @@ def segment_one_image(image_dir):
     ]
 
     return binary_masks
-
-
-
 
 def show_anns(anns, borders=True):
     if len(anns) == 0:
@@ -118,17 +119,12 @@ def segment_holds():
         image = cv2.imread(str(hold_img_path))
 
         masks = segment_one_image(hold_img_path)
-        # a climbing hold should have only one mask
-        # there is a lot of data so better remove anything
-        # that risks confusing the model
-
         if len(masks) != 1:
             continue
 
         mask = masks[0]
         h, w = image.shape[:2]
 
-        # write the hold with its labels
         cv2.imwrite(dataset_image_path / img_filename, image)
 
         with open(dataset_label_path / (Path(img_filename).stem + '.txt'), "w") as f:
@@ -145,6 +141,51 @@ def segment_holds():
                 line = "0 " + " ".join(map(str, norm_poly))
                 f.write(line + "\n")
 
+
+def extract_holds(num_test_images = NUM_TEST_IMAGES, debug_parent_image = False):
+
+    image_path = BASE_DIR / "dataset" / "test" / "images"
+
+    # seed(123)
+    test_images = [image_path / f for f in choices(listdir(image_path), k = num_test_images) if isfile(join(image_path, f))]
+    # test_images = [image_path / f for f in listdir(image_path)[:num_test_images] if isfile(join(image_path, f))]
+
+    makedirs(INDIVIDUAL_HOLD_DIR, exist_ok=True)
+
+    model_path = BASE_DIR / "runs" / "train" / "weights" / "best.pt"
+    model = YOLO(model_path)
+    for image_path in test_images:
+        if debug_parent_image:
+            results = model.predict(
+                source=image_path,
+                imgsz=640,
+                conf=0.4,
+                save=True,
+                project=INDIVIDUAL_HOLD_DIR,
+                save_conf=True,
+                name="debug_parents",
+                exist_ok=True,
+            )
+        else:
+            results = model.predict(
+                source=image_path,
+                imgsz=640,
+                conf=0.4,
+                save=False,
+            )
+        result = results[0]
+
+        img = cv2.imread(str(image_path))
+
+        boxes = result.boxes.xyxy.cpu().numpy()
+
+        for i, box in enumerate(boxes):
+            x1, y1, x2, y2 = map(int, box)
+
+            crop = img[y1:y2, x1:x2]
+            
+            save_path = INDIVIDUAL_HOLD_DIR / f"{image_path.stem}_box_{i}.jpg"
+            cv2.imwrite(str(save_path), crop)
 
 if __name__ == "__main__":
     # segment_whole_wall(BASE_DIR / "test_images" / "climbing_walls" / "hard.png")
