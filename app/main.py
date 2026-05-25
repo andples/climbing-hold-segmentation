@@ -22,8 +22,10 @@ def main():
             input_dir=BASE_DIR / "test_images" / "climbing_walls",
             output_dir=BASE_DIR / "segment_anything" / "detection_sam_masks",
             detection_weights=BEST_WEIGHT_DET)),
+        # a lot of memory is needed for large image sizes below
+        # imgsz: 1920 was used on a rtx5090 to produce the final results 
         "3": ("Segmentation predict", lambda: segmentation_hold_predict_test(
-            show_labels=False, show_conf=False, weights=BEST_WEIGHT_SEG)),
+            show_labels=False, show_conf=False, weights=BEST_WEIGHT_SEG, imgsz=320)),
         "4": ("Test detection model", lambda: model_test(
             BEST_WEIGHT_DET, DETECTION_DATASET_DIR / "data.yaml")),
         "5": ("Test segmentation model", lambda: model_test(
@@ -32,14 +34,12 @@ def main():
     
     for key, (label, _) in options.items():
         print(f"  {key}. {label}")
-    try:
-        choice = input("\n> ").strip()
-        
-        if choice in options:
-            options[choice][1]()
-        else:
-            print("Invalid choice.")
-    except:
-        print('An error occured.')
+    choice = input("\n> ").strip()
+    
+    if choice in options:
+        options[choice][1]()
+    else:
+        print("Invalid choice.")
+
 if __name__ == '__main__':
     main()

@@ -1,7 +1,22 @@
 # COCS428-project
+Author: andples
+## Overview
+
+
+This project detects and segments climbing holds and volumes on bouldering walls using deep learning. The goal is to provide the detection and segmentation backbone required for a future application that allows climbers to document and share spray wall routes digitally.
+
+Two research objectives are addressed:
+
+1. **Hold detection** — A YOLOv26l model trained on the Blackcreed Climbing Holds and Volumes dataset (1,700+ images) achieves a mAP50 of 0.887 and mAP50-95 of 0.772, substantially outperforming prior approaches (HoldFinder, VolumeFinder) which relied on classical techniques evaluated on fewer than five images.
+
+2. **Instance segmentation** — Two solutions are provided: a YOLO+SAM2 multi-model pipeline for high-quality masks, and a standalone YOLOv26l-seg model for real-time inference. The segmentation model is 13× faster but requires significantly more VRAM and produces lower mask quality compared to the YOLO+SAM pipeline.
+
+
+Read the full paper in `/report` for methodology, results, and comparisons with prior work.
+
+# Setup
 Python version: 3.12.3
 Pip version: pip 24.0
-
 
 You will need to have your own virtual environment or the same requirements installed into your global python environment.
 
@@ -97,13 +112,14 @@ Directories:
         - Stores global variables used across files.
         - Contains folder relative path global variables and key imports.
     fetch_dependencies.py
-        -
+        - Gets YOLO and SAM models required for inference and training. Needs to be ran before
+        main.py will work with YOLO+SAM.
     train.py
         - Training the YOLO detection and segmentation models
     predict.py
         - Prediction using trained models
         - Defaults to using results from run and run-seg respectively, will only work
-        if local tr
+        if local training is done.
         /aining is done. Otherwise use main.py to run on our pretrained weights
     mask_wall.py
         - Mask a single wall at a time using the YOLO+SAM2 model pipeline.

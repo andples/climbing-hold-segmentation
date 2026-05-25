@@ -47,7 +47,6 @@ def get_best_epoch(csv_path, metric="metrics/mAP50(B)"):
     print(f"Best epoch: {best_epoch} ({metric}: {best_value:.4f})")
     return best_epoch
 
-# Usage
 
 if __name__ == "__main__":
     get_best_epoch(BASE_DIR / "runs" / "train" / "results.csv")
