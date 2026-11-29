@@ -2,6 +2,7 @@
 
     python src/train.py detect [--epochs 500] [--resume]
     python src/train.py segment [--epochs 300] [--resume]
+    Options: --data path/to/data.yaml  --name run_name
 """
 import argparse
 import os
@@ -25,14 +26,15 @@ CONFIGS = {
 }
 
 
-def train(task, epochs, resume=False):
+def train(task, epochs, resume=False, data=None, name=None):
     cfg = CONFIGS[task]
-    run_dir = RUNS_DIR / f"train_{task}"
+    name = name or f"train_{task}"
+    run_dir = RUNS_DIR / name
     if resume:
         return YOLO(run_dir / "weights" / "last.pt").train(resume=True)
     model = YOLO(MODELS_DIR / cfg["base"])
     return model.train(
-        data=cfg["data"], project=RUNS_DIR, name=f"train_{task}", exist_ok=True,
+        data=data or cfg["data"], project=RUNS_DIR, name=name, exist_ok=True,
         epochs=epochs, device=device(), **cfg["args"], **AUGMENT, **SCHEDULE,
     )
 
@@ -42,5 +44,7 @@ if __name__ == "__main__":
     p.add_argument("task", choices=CONFIGS)
     p.add_argument("--epochs", type=int, default=None)
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--data", help="dataset yaml (default: data/<detection|segmentation>/data.yaml)")
+    p.add_argument("--name", help="run name under runs/ (default: train_<task>)")
     a = p.parse_args()
-    train(a.task, a.epochs or (500 if a.task == "detect" else 300), a.resume)
+    train(a.task, a.epochs or (500 if a.task == "detect" else 300), a.resume, a.data, a.name)

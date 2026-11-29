@@ -20,6 +20,8 @@ def main():
     p.add_argument("--source", default=WALLS_DIR)
     p.add_argument("--imgsz", type=int, default=None)
     p.add_argument("--split", default="test")
+    p.add_argument("--data", help="dataset yaml for eval-* (default: data/<detection|segmentation>/data.yaml)")
+    p.add_argument("--weights", help="weights for eval-* (default: weights/<detection|segmentation>.pt)")
     a = p.parse_args()
 
     import predict
@@ -32,9 +34,10 @@ def main():
         from yolo_sam import predict_directory
         predict_directory(a.source)
     elif a.command == "eval-detect":
-        predict.evaluate(DET_WEIGHTS, DETECTION_DATASET_DIR / "data.yaml", a.split, a.imgsz)
+        predict.evaluate(a.weights or DET_WEIGHTS, a.data or DETECTION_DATASET_DIR / "data.yaml", a.split, a.imgsz)
     elif a.command == "eval-segment":
-        predict.evaluate(SEG_WEIGHTS, SEG_DATASET_DIR / "data.yaml", a.split, a.imgsz)
+        predict.evaluate(a.weights or SEG_WEIGHTS, a.data or SEG_DATASET_DIR / "data.yaml", a.split, a.imgsz,
+                         is_seg=True)
     print(f"Done in {time.time() - start:.1f}s")
 
 

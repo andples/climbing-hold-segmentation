@@ -1,12 +1,16 @@
 """Build the YOLO-seg training set from YOLO+SAM pseudo-labels.
 
-Steps:
-  1. python src/construct_seg_dataset.py label      # YOLO+SAM over every detection-dataset image
+Recommended (keeps the detection dataset's train/valid/test split, so no test wall is trained on):
+  python src/construct_seg_dataset.py splits --det-data data/detection_grouped \
+      --weights runs/train_detect/weights/best.pt --out data/segmentation_grouped
+
+Original v1 procedure (pools all images, then re-partitions 7:2:1 -- can leak test walls):
+  1. python src/construct_seg_dataset.py label
   2. python src/construct_seg_dataset.py review     # optional: d = delete, k = keep, q = quit
-  3. python src/construct_seg_dataset.py partition  # split all/ into train/valid/test (7:2:1)
+  3. python src/construct_seg_dataset.py partition
 """
+import argparse
 import shutil
-import sys
 from pathlib import Path
 
 import cv2
@@ -50,11 +54,27 @@ def label():
     mask_walls([DETECTION_DATASET_DIR / s / "images" for s in ("train", "valid", "test")])
 
 
-def review():
+def label_splits(det_data, weights, out):
+    """Pseudo-label each split of a detection dataset into the same split of a new seg dataset."""
+    from yolo_sam import mask_walls
+    det_data, out = Path(det_data), Path(out)
+    for split, _ in SPLITS:
+        mask_walls([det_data / split / "images"], out / split, detection_weights=weights)
+    write_yaml(out)
+
+
+def write_yaml(root):
+    (Path(root) / "data.yaml").write_text(
+        f"path: {Path(root).resolve()}\ntrain: train/images\nval: valid/images\ntest: test/images\n"
+        "nc: 2\nnames: ['hold', 'volume']\n"
+    )
+
+
+def review(image_dir=SEG_DATASET_IMAGE_PATH, label_dir=SEG_DATASET_LABEL_PATH):
     """Manually inspect pseudo-labels and delete bad ones."""
     cv2.namedWindow("Review", cv2.WINDOW_NORMAL)
-    for img_path in sorted(SEG_DATASET_IMAGE_PATH.iterdir()):
-        label_path = SEG_DATASET_LABEL_PATH / (img_path.stem + ".txt")
+    for img_path in sorted(Path(image_dir).iterdir()):
+        label_path = Path(label_dir) / (img_path.stem + ".txt")
         image = cv2.imread(str(img_path))
         if image is None:
             continue
@@ -85,15 +105,21 @@ def partition():
         lbl = SEG_DATASET_LABEL_PATH / (img.stem + ".txt")
         if lbl.exists():
             shutil.move(lbl, SEG_DATASET_DIR / split / "labels" / lbl.name)
-    (SEG_DATASET_DIR / "data.yaml").write_text(
-        f"path: {SEG_DATASET_DIR}\ntrain: train/images\nval: valid/images\ntest: test/images\n"
-        "nc: 2\nnames: ['hold', 'volume']\n"
-    )
+    write_yaml(SEG_DATASET_DIR)
 
 
 if __name__ == "__main__":
-    steps = {"label": label, "review": review, "partition": partition}
-    if len(sys.argv) != 2 or sys.argv[1] not in steps:
-        print(__doc__)
-        sys.exit(1)
-    steps[sys.argv[1]]()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("step", choices=["splits", "label", "review", "partition"])
+    p.add_argument("--det-data", default=DETECTION_DATASET_DIR)
+    p.add_argument("--weights", default=None, help="detector weights (default: weights/detection.pt)")
+    p.add_argument("--out", default=SEG_DATASET_DIR)
+    p.add_argument("--review-dir", default=None, help="for review: a dataset split dir with images/ and labels/")
+    a = p.parse_args()
+    if a.step == "splits":
+        from config import DET_WEIGHTS
+        label_splits(a.det_data, a.weights or DET_WEIGHTS, a.out)
+    elif a.step == "review" and a.review_dir:
+        review(Path(a.review_dir) / "images", Path(a.review_dir) / "labels")
+    else:
+        {"label": label, "review": review, "partition": partition}[a.step]()

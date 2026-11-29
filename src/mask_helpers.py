@@ -17,9 +17,10 @@ def normalize_polygon(polygon, w, h):
     return (polygon / [w, h]).flatten().tolist()
 
 
-def save_labels(image_path, polygons):
+def save_labels(image_path, polygons, label_dir=SEG_DATASET_LABEL_PATH):
     """Write normalised (class, polygon) pairs in YOLO-seg format."""
-    SEG_DATASET_LABEL_PATH.mkdir(parents=True, exist_ok=True)
-    with open(SEG_DATASET_LABEL_PATH / (Path(image_path).stem + ".txt"), "w") as f:
+    label_dir = Path(label_dir)
+    label_dir.mkdir(parents=True, exist_ok=True)
+    with open(label_dir / (Path(image_path).stem + ".txt"), "w") as f:
         for cls, poly in polygons:
             f.write(f"{cls} " + " ".join(f"{v:.6f}" for v in poly) + "\n")

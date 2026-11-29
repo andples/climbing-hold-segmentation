@@ -71,12 +71,13 @@ def predict_directory(input_dir=WALLS_DIR, output_dir=RUNS_DIR / "yolo_sam",
     print(f"Saved to {output_dir}")
 
 
-def mask_walls(image_dirs, start=0):
-    """Pseudo-label every image in image_dirs into the segmentation dataset (data/segmentation/all)."""
-    SEG_DATASET_IMAGE_PATH.mkdir(parents=True, exist_ok=True)
+def mask_walls(image_dirs, out_dir=SEG_DATASET_IMAGE_PATH.parent, detection_weights=DET_WEIGHTS, start=0):
+    """Pseudo-label every image in image_dirs into out_dir/images + out_dir/labels (YOLO-seg format)."""
+    out_dir = Path(out_dir)
+    (out_dir / "images").mkdir(parents=True, exist_ok=True)
     walls = sorted(p for d in image_dirs for p in Path(d).iterdir() if p.suffix.lower() in IMAGE_EXTS)
     for wall in tqdm(walls[start:], desc="Annotating"):
-        masks, image = segment_wall(wall)
+        masks, image = segment_wall(wall, detection_weights)
         h, w = image.shape[:2]
         labels = []
         for cls, mask in masks:
@@ -84,8 +85,8 @@ def mask_walls(image_dirs, start=0):
             if polygons:
                 largest = max(polygons, key=cv2.contourArea)
                 labels.append((cls, normalize_polygon(largest, w, h)))
-        save_labels(wall, labels)
-        cv2.imwrite(str(SEG_DATASET_IMAGE_PATH / wall.name), image)
+        save_labels(wall, labels, out_dir / "labels")
+        cv2.imwrite(str(out_dir / "images" / wall.name), image)
 
 
 if __name__ == "__main__":

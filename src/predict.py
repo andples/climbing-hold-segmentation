@@ -32,9 +32,10 @@ def segment(source=WALLS_DIR, weights=SEG_WEIGHTS, imgsz=SEG_IMGSZ, save=True):
     )
 
 
-def evaluate(weights, data_yaml, split="test", imgsz=None):
+def evaluate(weights, data_yaml, split="test", imgsz=None, is_seg=None):
     """Report precision / recall / mAP on a dataset split."""
-    is_seg = weights == SEG_WEIGHTS or "seg" in str(weights)
+    if is_seg is None:
+        is_seg = weights == SEG_WEIGHTS or "seg" in str(weights)
     imgsz = imgsz or (SEG_IMGSZ if is_seg else DET_IMGSZ)
     results = YOLO(weights).val(
         data=data_yaml, split=split, imgsz=imgsz, conf=0.001, iou=IOU,
