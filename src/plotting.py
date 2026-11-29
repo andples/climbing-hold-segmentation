@@ -1,12 +1,11 @@
-'''
-This file was written with help from Claude Sonnet 4.6
-'''
-import pandas as pd
-from config import *
-import matplotlib.pyplot as plt
+"""Plot training curves from an Ultralytics results.csv (written with help from Claude Sonnet 4.6)."""
+import sys
 from pathlib import Path
 
-def plot_metrics(csv_path, output_path, metrics):
+import matplotlib.pyplot as plt
+import pandas as pd
+
+def plot_metrics(csv_path, output_path, metrics, title='Validation performance'):
     df = pd.read_csv(csv_path)
     df.columns = df.columns.str.strip()
     fig, ax = plt.subplots(figsize=(8, 4))
@@ -30,11 +29,11 @@ def plot_metrics(csv_path, output_path, metrics):
     ax.scatter([], [], color='red', label='Best value')
     ax.set_xlabel('Epoch')
     ax.set_ylabel('Value')
-    ax.set_title('YOLOv26l Detection Model Validation Performance')
+    ax.set_title(title)
     ax.legend()
     ax.grid(True, alpha=0.3)
     plt.tight_layout()
-    full_path = output_path / '_'.join([i['label'] for i in metrics])
+    full_path = Path(output_path) / ('_'.join(m['label'] for m in metrics) + '.png')
     plt.savefig(full_path, dpi=300)
     print(f"Saved to {full_path}")
 
@@ -49,25 +48,11 @@ def get_best_epoch(csv_path, metric="metrics/mAP50(B)"):
 
 
 if __name__ == "__main__":
-    get_best_epoch(BASE_DIR / "runs" / "train" / "results.csv")
-    get_best_epoch(BASE_DIR / "runs-seg" / "train" / "results.csv")
-
-
-    # base = BASE_DIR / "runs" / "train"
-    # csv  = base / "results.csv"
-
-    # plot_metrics(
-    #     csv, base,
-    #     metrics=[
-    #         {"col": "metrics/mAP50(B)",    "label": "mAP50"},
-    #         {"col": "metrics/mAP50-95(B)", "label": "mAP50-95"},
-    #     ]
-    # )
-
-    # plot_metrics(
-    #     csv, base,
-    #     metrics=[
-    #         {"col": "metrics/precision(B)", "label": "Precision"},
-    #         {"col": "metrics/recall(B)",    "label": "Recall"},
-    #     ]
-# )
+    # usage: python src/plotting.py runs/train_detect
+    run = Path(sys.argv[1])
+    csv = run / "results.csv"
+    get_best_epoch(csv)
+    plot_metrics(csv, run, [{"col": "metrics/mAP50(B)", "label": "mAP50"},
+                            {"col": "metrics/mAP50-95(B)", "label": "mAP50-95"}])
+    plot_metrics(csv, run, [{"col": "metrics/precision(B)", "label": "Precision"},
+                            {"col": "metrics/recall(B)", "label": "Recall"}])

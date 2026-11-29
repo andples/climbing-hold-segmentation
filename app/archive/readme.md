@@ -1,1 +1,0 @@
-## Files in this directory are deprecated and have been archived for future use.
